@@ -15,6 +15,7 @@
 
 - `index.html` — страница резюме;
 - `works.html` — избранные кейсы;
+- `requirements_template.html` — шаблон требований на доработку системы;
 - `styles.css` — стили;
 - `favicon.svg` — иконка.
 

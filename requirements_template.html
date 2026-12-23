@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<!-- Публичный шаблон требований. Правится через DSH: файл в репозитории samkott/resume; блоки документа — s0…s16. -->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Требования на доработку системы — шаблон и методика</title>
+  <meta name="description" content="Шаблон требований на доработку системы: цель, состав разделов, таблицы, трассировка, диаграммы, AI-ready практики и гейты качества.">
+  <meta name="author" content="Екатерина Шрейдер">
+  <!-- <meta name="robots" content="noindex, nofollow"> -->
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Требования на доработку системы — шаблон и методика">
+  <meta property="og:description" content="От запроса и JTBD — до трассировки, приёмки и релиза.">
+  <meta property="og:url" content="https://samkott.github.io/resume/requirements_template.html">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .formula-chain {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 4px 0 14px;
+    }
+    .chain-item {
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: 12px;
+      font-weight: 750;
+      letter-spacing: 0.01em;
+    }
+    .chain-arrow {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+    }
+    .formula-note {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .basis-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .basis-card {
+      padding: 22px;
+    }
+    .basis-card h3 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+    .basis-card p {
+      margin: 0 0 10px;
+      color: #35424b;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .basis-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #35424b;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .basis-card li {
+      margin: 6px 0;
+    }
+    .basis-card li::marker {
+      color: var(--accent);
+    }
+    .legend {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .legend-block {
+      padding: 20px;
+      border: 1px solid rgba(26, 35, 44, 0.10);
+      border-radius: var(--radius-md);
+      background: rgba(255, 253, 249, 0.66);
+    }
+    .legend-block h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+    .legend-block p,
+    .legend-block ul {
+      margin: 0;
+      color: #35424b;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .legend-block ul {
+      padding-left: 18px;
+    }
+    .legend-block li {
+      margin: 5px 0;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 26px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 750;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .badge.must { background: #dcefe9; color: #0b4f45; }
+    .badge.optional { background: #f0eadc; color: #685327; }
+    .badge.stage { background: #e9edf1; color: #45525c; }
+    .badge.ai { background: #e6e4f4; color: #3e3670; }
+    .badge.high { background: #f6e3dd; color: #7b3424; }
+    .template-layout {
+      display: grid;
+      grid-template-columns: 250px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+    }
+    .toc-card {
+      position: sticky;
+      top: 92px;
+      max-height: calc(100vh - 112px);
+      overflow: auto;
+      padding: 18px;
+      border: 1px solid rgba(26, 35, 44, 0.10);
+      border-radius: var(--radius-md);
+      background: rgba(255, 253, 249, 0.86);
+    }
+    .toc-nav {
+      display: grid;
+      gap: 7px;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .toc-nav a {
+      display: flex;
+      gap: 8px;
+      color: var(--muted);
+      text-decoration: none;
+    }
+    .toc-nav a:hover,
+    .toc-nav a:focus-visible {
+      color: var(--accent-strong);
+    }
+    .toc-nav a span {
+      flex: 0 0 22px;
+      color: var(--accent-strong);
+      font-weight: 700;
+    }
+    .req-card {
+      padding: 26px;
+    }
+    .req-card p {
+      margin: 10px 0;
+      color: #35424b;
+    }
+    .req-card h4 {
+      margin: 22px 0 8px;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .req-card h4:first-of-type {
+      margin-top: 16px;
+    }
+    .req-card ul {
+      margin: 8px 0;
+      padding-left: 20px;
+      color: #35424b;
+    }
+    .req-card li {
+      margin: 6px 0;
+    }
+    .req-card li::marker {
+      color: var(--accent);
+    }
+    .req-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .req-head h3 {
+      margin: 0;
+    }
+    .req-num {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .req-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-left: auto;
+    }
+    .purpose {
+      margin: 12px 0 14px;
+      padding: 12px 14px;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 10px 10px 0;
+      background: rgba(220, 239, 233, 0.38);
+      color: #35424b;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .purpose strong {
+      color: var(--accent-strong);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0 14px;
+    }
+    .tpl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      line-height: 1.45;
+      background: #fffdf9;
+    }
+    .tpl th {
+      padding: 8px 10px;
+      border: 1px solid rgba(26, 35, 44, 0.12);
+      background: rgba(220, 239, 233, 0.62);
+      color: var(--accent-strong);
+      text-align: left;
+      font-weight: 700;
+      vertical-align: top;
+    }
+    .tpl td {
+      padding: 8px 10px;
+      border: 1px solid rgba(26, 35, 44, 0.10);
+      color: #35424b;
+      vertical-align: top;
+    }
+    .tpl tr:nth-child(even) td {
+      background: rgba(246, 243, 237, 0.48);
+    }
+    .tpl code,
+    p code,
+    li code {
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: rgba(26, 35, 44, 0.06);
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      font-size: 0.9em;
+    }
+    .note {
+      margin: 14px 0;
+      padding: 12px 14px;
+      border: 1px solid rgba(26, 35, 44, 0.10);
+      border-radius: var(--radius-sm);
+      background: rgba(255, 253, 249, 0.72);
+      color: #35424b;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .rule {
+      margin: 14px 0 0;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(26, 35, 44, 0.14);
+      color: #35424b;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .rule strong {
+      color: var(--ink);
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .two-col > div {
+      min-width: 0;
+    }
+    .sub-purpose {
+      margin: 6px 0 6px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .formula-line {
+      margin: 12px 0;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: rgba(220, 239, 233, 0.42);
+      color: #1f3d38;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .check-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px 18px;
+      margin: 8px 0;
+      padding-left: 20px;
+      color: #35424b;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    .check-list li {
+      margin: 4px 0;
+    }
+    .check-list li::marker {
+      color: var(--accent);
+    }
+    .closing {
+      margin-top: 16px;
+      padding: 22px 24px;
+      border-radius: var(--radius-md);
+      background: #162a26;
+      color: #f8f6f1;
+    }
+    .closing p {
+      margin: 0;
+      max-width: 860px;
+      color: rgba(248, 246, 241, 0.82);
+      font-size: 15px;
+      line-height: 1.55;
+    }
+    .closing strong {
+      color: #fff;
+    }
+    @media (max-width: 900px) {
+      .basis-grid,
+      .legend,
+      .two-col,
+      .template-layout {
+        grid-template-columns: 1fr;
+      }
+      .toc-card {
+        position: static;
+        max-height: none;
+      }
+    }
+    @media (max-width: 720px) {
+      .basis-grid {
+        grid-template-columns: 1fr;
+      }
+      .req-badges {
+        margin-left: 0;
+      }
+      .check-list {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media print {
+      .site-header,
+      .toc-card,
+      .hero-actions {
+        display: none;
+      }
+      .template-layout {
+        grid-template-columns: 1fr;
+      }
+      .req-card,
+      .basis-card,
+      .legend-block {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+      .tpl {
+        font-size: 10pt;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Екатерина Шрейдер — к началу страницы">
+        <span class="brand-mark" aria-hidden="true">ЕШ</span>
+        <span class="brand-text">Екатерина Шрейдер</span>
+      </a>
+      <nav class="nav" aria-label="Разделы страницы">
+        <a href="#basis">Основа</a>
+        <a href="#map">Карта</a>
+        <a href="#sections">Разделы</a>
+        <a href="#traceability">Трассировка</a>
+        <a href="#diagrams">Диаграммы</a>
+        <a href="#gates">Гейты</a>
+        <a href="https://samkott.github.io/resume/">Резюме</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Шаблон · методика · AI-ready</p>
+          <h1>Требования<br>на доработку системы</h1>
+          <p class="lead">От запроса и JTBD — до трассировки, приёмки и релиза. Шаблон, который превращает «сделайте доработку» в проверяемое требование.</p>
+          <div class="hero-meta" aria-label="Паспорт шаблона">
+            <span class="pill">v1.0</span>
+            <span class="pill">23.12.2026</span>
+            <span class="pill">0–16</span>
+            <span class="pill">Екатерина Шрейдер</span>
+          </div>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#sections">К разделам</a>
+            <a class="button button-ghost" href="#gates">Чек-лист готовности</a>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Формула требования">
+          <p class="card-kicker">Формула требования</p>
+          <div class="formula-chain">
+            <span class="chain-item">PRB</span><span class="chain-arrow">→</span>
+            <span class="chain-item">GOAL</span><span class="chain-arrow">→</span>
+            <span class="chain-item">US</span><span class="chain-arrow">→</span>
+            <span class="chain-item">FR</span><span class="chain-arrow">→</span>
+            <span class="chain-item">UC</span><span class="chain-arrow">→</span>
+            <span class="chain-item">AC</span><span class="chain-arrow">→</span>
+            <span class="chain-item">TEST</span>
+          </div>
+          <p class="formula-note">Проблема → цель → пользовательская история → функциональное требование → сценарий → критерий приёмки → тест. Каждое звено имеет ID, владельца и источник.</p>
+        </aside>
+      </div>
+    </section>
+
+    <section id="basis" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Синтез</p>
+          <h2>Что заложено в шаблон</h2>
+        </div>
+
+        <div class="basis-grid">
+          <article class="job basis-card">
+            <h3>Практика анализа требований</h3>
+            <p>Проверенная структура: от боли и цели — к сценариям, ограничениям и приёмке.</p>
+            <ul>
+              <li>Бизнес-ценность, цели, AS-IS и JTBD</li>
+              <li>User Stories, Use Cases, corner cases, AC</li>
+              <li>NFR, миграция, аналитика, открытые вопросы</li>
+              <li>Предыстория, прецеденты, известные ограничения</li>
+              <li>Один владелец требований · единый источник истины</li>
+            </ul>
+          </article>
+
+          <article class="job basis-card">
+            <h3>AI-first и агентный SDLC</h3>
+            <p>Требования должны быть пригодны не только человеку, но и агенту: без двусмысленности и скрытых связей.</p>
+            <ul>
+              <li>Атомарные требования с ID и явными связями</li>
+              <li>AC как проверяемые тесты · вертикальные срезы</li>
+              <li>HITL / AFK и точки обязательного согласования</li>
+              <li>Гейты качества: strictest verdict wins</li>
+              <li>Security- и design-аудит · human stop перед необратимым</li>
+              <li>Петля обратной связи и версионирование требований</li>
+            </ul>
+          </article>
+
+          <article class="job basis-card">
+            <h3>Рынок 2026</h3>
+            <p>Ориентиры из декабрьского среза вакансий системного аналитика (hh.ru):</p>
+            <ul>
+              <li>BPMN — 51%, UML — 43%, SQL — 47% полных описаний</li>
+              <li>REST API — 47%, интеграции — 63%</li>
+              <li>AI/LLM — 18% и растёт; AI-инструменты входят в базовый контур</li>
+              <li>Безопасность, наблюдаемость, данные и доступность — ожидаемые по умолчанию</li>
+            </ul>
+            <p style="margin-top:10px;color:var(--muted);font-size:12px;">Срез: 49 полных описаний вакансий «системный аналитик», 12.2026; доли — для ориентира, не для бенчмарка.</p>
+          </article>
+        </div>
+
+        <div class="legend">
+          <div class="legend-block">
+            <h3>Как читать шаблон</h3>
+            <p><span class="badge must">M</span> — обязательный блок. <span class="badge optional">O</span> — включается по применимости. <span class="badge stage">S</span> — зависит от стадии. <span class="badge ai">AI</span> — блок для AI/LLM-сценариев.</p>
+            <p style="margin-top:10px;"><strong>Стадии:</strong> «для дизайна» — UI-решения ещё не фиксируются; «для разработки» — есть макет, ссылки на UI-элементы ожидаемы.</p>
+            <p style="margin-top:10px;"><strong>Неизвестное</strong> не додумывается: ставится <code>[ТРЕБУЕТ УТОЧНЕНИЯ]</code> и выносится в открытые вопросы с адресатом.</p>
+          </div>
+          <div class="legend-block">
+            <h3>Префиксы ID</h3>
+            <p><code>BR</code> запрос · <code>PRB</code> проблема · <code>GOAL</code> цель · <code>US</code> пользовательская история · <code>FR</code> функциональное требование · <code>UC</code> сценарий · <code>AC</code> критерий приёмки · <code>NFR</code> нефункциональное требование · <code>API</code> контракт · <code>EVT</code> событие/метрика · <code>DATA</code> данные · <code>AI</code> AI-требование · <code>UI</code> интерфейс · <code>RISK</code> риск · <code>ASM</code> допущение · <code>DEP</code> зависимость · <code>OQ</code> открытый вопрос · <code>DEC</code> решение · <code>TEST</code> проверка.</p>
+            <p style="margin-top:10px;">Правило: <strong>один ID — одна проверяемая мысль</strong>; ID не меняется после согласования; все связи — по ID.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="map" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Навигация</p>
+          <h2>Карта документа</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="tpl">
+            <thead>
+              <tr><th>№</th><th>Блок</th><th>Зачем нужен</th><th>Обязательность</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>0</td><td>Концепт запроса</td><td>Понять, что и зачем меняем, до написания требований</td><td><span class="badge must">M</span></td></tr>
+              <tr><td>1</td><td>Паспорт требования</td><td>Управляемость, версии, владельцы, связи</td><td><span class="badge must">M</span></td></tr>
+              <tr><td>2</td><td>Контекст и ценность</td><td>Ценность, цели, AS-IS, JTBD, предыстория, границы</td><td><span class="badge must">M</span></td></tr>
+              <tr><td>3</td><td>Роли и глоссарий</td><td>Акторы, права, единые термины</td><td><span class="badge must">M</span></td></tr>
+              <tr><td>4</td><td>Пользовательские требования</td><td>Что и зачем нужно пользователю</td><td><span class="badge must">M</span></td></tr>
+              <tr><td>5</td><td>Функциональные требования</td><td>Что система делает, включая ошибки и изменения поведения</td><td><span class="badge must">M</span></td></tr>
+              <tr><td>6</td><td>Сценарии и исключения</td><td>Поведение во времени и нестандартные ситуации</td><td><span class="badge must">M</span></td></tr>
+              <tr><td>7</td><td>Критерии приёмки и тесты</td><td>Как доказать, что требование выполнено</td><td><span class="badge must">M</span></td></tr>
+              <tr><td>8</td><td>Нефункциональные требования</td><td>Производительность, надёжность, безопасность, доступность</td><td><span class="badge must">M</span> / <span class="badge optional">O</span></td></tr>
+              <tr><td>9</td><td>Интеграции, API и данные</td><td>Контракты, события, модель данных, миграция</td><td><span class="badge optional">O</span></td></tr>
+              <tr><td>10</td><td>AI/LLM и агентные сценарии</td><td>Границы AI, качество, guardrails, HITL</td><td><span class="badge optional">O</span></td></tr>
+              <tr><td>11</td><td>UI/UX</td><td>Экраны, состояния, доступность, связь с макетом</td><td><span class="badge stage">S</span></td></tr>
+              <tr><td>12</td><td>Аналитика и наблюдаемость</td><td>События, метрики, логи, алерты</td><td><span class="badge optional">O</span></td></tr>
+              <tr><td>13</td><td>Риски, допущения, зависимости и вопросы</td><td>Управление неопределённостью</td><td><span class="badge must">M</span></td></tr>
+              <tr><td>14</td><td>Трассировка</td><td>Сквозная связь «проблема → цель → требование → тест → релиз»</td><td><span class="badge must">M</span></td></tr>
+              <tr><td>15</td><td>Диаграммы</td><td>Единый визуальный язык требований</td><td><span class="badge optional">O</span></td></tr>
+              <tr><td>16</td><td>Гейты и готовность</td><td>DoR, DoD, валидация, решение о переходе</td><td><span class="badge must">M</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="rules" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Формулировки</p>
+          <h2>Пять правил, которые чаще всего нарушают</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="tpl">
+            <thead>
+              <tr><th>Раздел</th><th>Плохо</th><th>Хорошо</th><th>Почему</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Цель</td><td>«Добавить кнопку “Экспорт”»</td><td>«Аналитик может выгрузить отчёт в XLSX без ручной сборки»</td><td>Цель — изменение состояния, а не UI-элемент</td></tr>
+              <tr><td>Проблема</td><td>«В системе нет поля “Комментарий”»</td><td>«Исполнитель не видит контекст правок и уточняет его в чатах; срок согласования растёт»</td><td>Проблема — боль и последствия, а не отсутствие решения</td></tr>
+              <tr><td>User Story</td><td>«Как аналитик, я хочу jrxml-шаблон, чтобы backend сгенерировал файл»</td><td>«Как аналитик, я хочу выгрузить отчёт, чтобы передать заказчику без ручной сборки»</td><td>«Чтобы» — бизнес-результат, а не техническая деталь</td></tr>
+              <tr><td>Функциональное требование</td><td>«Должно быть отображено уведомление»</td><td>«Система показывает уведомление при …»</td><td>Активный залог и понятный исполнитель действия</td></tr>
+              <tr><td>Критерий приёмки</td><td>«Система работает стабильно»</td><td>«При [условие] система [результат] за [время]; при [ошибка] — [сообщение и состояние]»</td><td>AC должен быть проверяем тестировщиком без уточнений</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note"><strong>Проверка формулировки:</strong> если тестировщик не может написать тест без вопроса к аналитику, а разработчик — понять поведение в нестандартной ситуации, требование ещё не готово.</p>
+      </div>
+    </section>
+
+    <section id="sections" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow">Шаблон</p>
+          <h2>Разделы документа</h2>
+        </div>
+
+        <div class="template-layout">
+          <aside class="toc-card" aria-label="Содержание документа">
+            <p class="card-kicker">Содержание</p>
+            <nav class="toc-nav">
+              <a href="#s0"><span>0</span> Концепт запроса</a>
+              <a href="#s1"><span>1</span> Паспорт</a>
+              <a href="#s2"><span>2</span> Контекст и ценность</a>
+              <a href="#s3"><span>3</span> Роли и глоссарий</a>
+              <a href="#s4"><span>4</span> Пользовательские требования</a>
+              <a href="#s5"><span>5</span> Функциональные требования</a>
+              <a href="#s6"><span>6</span> Сценарии и исключения</a>
+              <a href="#s7"><span>7</span> Критерии приёмки и тесты</a>
+              <a href="#s8"><span>8</span> Нефункциональные требования</a>
+              <a href="#s9"><span>9</span> Интеграции, API и данные</a>
+              <a href="#s10"><span>10</span> AI/LLM и агенты</a>
+              <a href="#s11"><span>11</span> UI/UX</a>
+              <a href="#s12"><span>12</span> Аналитика и наблюдаемость</a>
+              <a href="#s13"><span>13</span> Риски, допущения, вопросы</a>
+              <a href="#s14"><span>14</span> Трассировка</a>
+              <a href="#s15"><span>15</span> Диаграммы</a>
+              <a href="#s16"><span>16</span> Гейты и готовность</a>
+            </nav>
+          </aside>
+
+          <div class="timeline">
+            <article class="job req-card" id="s0">
+              <header class="req-head">
+                <span class="req-num">00</span>
+                <h3>Концепт запроса</h3>
+                <div class="req-badges"><span class="badge must">M</span><span class="badge stage">вход</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Зафиксировать запрос до проектирования требований: что меняем, какую боль решаем, какой результат ожидаем и кто в теме.</div>
+              <p><strong>Что заполнить:</strong> краткую заявку из пяти вопросов. Если ответа в источнике нет — <code>[ТРЕБУЕТ УТОЧНЕНИЯ]</code>, но не предложение вместо проблемы.</p>
+              <div class="table-wrap">
+                <table class="tpl">
+                  <thead><tr><th>Вопрос</th><th>Что писать</th><th>Обязательность</th></tr></thead>
+                  <tbody>
+                    <tr><td>В какой части системы или функционале нужны изменения?</td><td>Конкретный модуль, экран, процесс или интеграция</td><td>Да</td></tr>
+                    <tr><td>Как появилась задача, к кому идти за уточнениями, есть ли сроки?</td><td>Источник, владелец контекста, ограничения по срокам</td><td>Желательно</td></tr>
+                    <tr><td>Какую проблему решаем?</td><td>Текущая боль, последствия и масштаб — без «нужно добавить X»</td><td>Да</td></tr>
+                    <tr><td>Ожидаемый результат</td><td>Артефакт или изменение состояния на выходе</td><td>Да</td></tr>
+                    <tr><td>Предлагаемое решение</td><td>Если следует из источника; иначе не заполнять</td><td>Нет</td></tr>
+                    <tr><td>Источник и связи</td><td>Jira, письмо, жалоба, метрика, инцидент, JTBD</td><td>Да</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="rule"><strong>Правило:</strong> концепт — не требования. Он не заменяет разделы 2–9, а фиксирует вход; полные требования пишутся отдельным документом.</p>
+            </article>
+
+            <article class="job req-card" id="s1">
+              <header class="req-head">
+                <span class="req-num">01</span>
+                <h3>Паспорт требования</h3>
+                <div class="req-badges"><span class="badge must">M</span><span class="badge stage">все стадии</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Сделать требование управляемым объектом: понять, что это, на каком этапе, кто владелец, какая версия и с чем связано.</div>
+              <p><strong>Что заполнить:</strong> метаданные документа, историю версий и согласования. Это шапка, по которой требование находят, читают и проверяют.</p>
+              <div class="table-wrap">
+                <table class="tpl">
+                  <thead><tr><th>Поле</th><th>Что указать</th><th>Правило</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>ID</code></td><td><code>REQ-001</code></td><td>Уникальный; не меняется после согласования</td></tr>
+                    <tr><td>Название</td><td>Суть изменения: существительное + объект</td><td>Без «сделать/добавить» и без названий кнопок</td></tr>
+                    <tr><td>Тип</td><td>Доработка / новая функция / исправление / интеграция / AI-сценарий</td><td>Влияет на обязательные разделы</td></tr>
+                    <tr><td>Стадия</td><td>Для дизайна / для разработки</td><td>Определяет, допустимы ли конкретные UI-детали</td></tr>
+                    <tr><td>Статус</td><td>Черновик / на согласовании / принято / в работе / проверено / отклонено</td><td>Статусы не пропускаются; отказ — с причиной</td></tr>
+                    <tr><td>Версия</td><td><code>1.0</code></td><td>+0.1 при изменении смысла; история — в таблице ниже</td></tr>
+                    <tr><td>Владелец</td><td>Роль или ФИО</td><td>Отвечает за содержание и приёмку</td></tr>
+                    <tr><td>Автор и ревьюеры</td><td>BA, PO, архитектор, QA, дизайн, безопасность</td><td>У каждого — своя зона, не «все»</td></tr>
+                    <tr><td>Дата</td><td><code>ГГГГ-ММ-ДД</code></td><td>Создание и последнее обновление</td></tr>
+                    <tr><td>Источник</td><td>Запрос, JTBD, инцидент, метрика, прецедент</td><td>Ссылка на первоисточник обязательна</td></tr>
+                    <tr><td>Связанные объекты</td><td>Jira, Confluence, KB, Figma, ADR</td><td>Проверять ссылки перед согласованием</td></tr>
+                    <tr><td>Целевой релиз</td><td>Версия или квартал</td><td>Если не определено — <code>[ТРЕБУЕТ УТОЧНЕНИЯ]</code></td></tr>
+                    <tr><td>Приоритет</td><td>Must / Should / Could / Won't</td><td>MoSCoW; один приоритет</td></tr>
+                    <tr><td>Риск и доступ</td><td>Низкий / средний / высокий; public / internal</td><td>Влияет на согласование и способ публикации</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="two-col">
+                <div>
+                  <h4>История версий</h4>
+                  <div class="table-wrap"><table class="tpl">
+                    <thead><tr><th>Версия</th><th>Дата</th><th>Автор</th><th>Что изменилось</th><th>Причина</th></tr></thead>
+                    <tbody><tr><td>1.0</td><td>…</td><td>…</td><td>Первая версия</td><td>Запрос …</td></tr></tbody>
+                  </table></div>
+                </div>
+                <div>
+                  <h4>Согласование</h4>
+                  <div class="table-wrap"><table class="tpl">
+                    <thead><tr><th>Роль</th><th>Решение</th><th>Дата</th><th>Версия</th></tr></thead>
+                    <tbody><tr><td>Продукт</td><td>Согласовано</td><td>…</td><td>1.0</td></tr><tr><td>Разработка</td><td>Оценка / замечания</td><td>…</td><td>1.0</td></tr></tbody>
+                  </table></div>
+                </div>
+              </div>
+              <p class="rule"><strong>Правило:</strong> один владелец; изменение смысла — новая версия; отклонённое требование не удаляется, а остаётся с причиной; ссылки должны вести на живые источники.</p>
+            </article>
+
+            <article class="job req-card" id="s2">
+              <header class="req-head">
+                <span class="req-num">02</span>
+                <h3>Контекст и ценность</h3>
+                <div class="req-badges"><span class="badge must">M</span><span class="badge stage">все стадии</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Доказать, что изменение нужно: какую боль снимаем, что изменится для бизнеса и пользователя и почему это не дубль уже существующего.</div>
+
+              <h4>2.1. Бизнес-ценность</h4>
+              <p class="sub-purpose">Одно предложение: кому и какой результат даёт изменение. Избегайте «удобнее» и «лучше» без критерия.</p>
+              <p class="formula-line">[Кто] получает [результат] за счёт [изменения]; метрика — [что и как измеряем].</p>
+
+              <h4>2.2. Цели</h4>
+              <p class="sub-purpose">Цели описывают изменение состояния, а не разработку. Не «добавить», а «пользователь может…», «система обеспечивает…».</p>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Цель</th><th>Критерий достижения</th><th>Связанная проблема</th></tr></thead>
+                <tbody><tr><td><code>GOAL-01</code></td><td>…</td><td>…</td><td><code>PRB-01</code></td></tr></tbody>
+              </table></div>
+
+              <h4>2.3. Проблемы (AS-IS)</h4>
+              <p class="sub-purpose">Только текущая боль: как сейчас, почему это мешает, какие последствия и масштаб. Решение здесь не описывается.</p>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>AS-IS</th><th>Последствия</th><th>Масштаб / частота</th><th>Доказательство</th></tr></thead>
+                <tbody><tr><td><code>PRB-01</code></td><td>…</td><td>…</td><td>…</td><td>Jira / метрика / обращение</td></tr></tbody>
+              </table></div>
+
+              <h4>2.4. JTBD</h4>
+              <p class="sub-purpose">Работа, которую пользователь пытается выполнить; сегмент, силы и ключевые контексты. Заполняется, когда изменение продуктовое.</p>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>Элемент</th><th>Содержание</th><th>Источник</th></tr></thead>
+                <tbody>
+                  <tr><td>Job statement</td><td>Когда …, я хочу …, чтобы …</td><td>JTBD-карта</td></tr>
+                  <tr><td>Сегмент</td><td>…</td><td>…</td></tr>
+                  <tr><td>Push / Pull / Habits / Anxieties</td><td>…</td><td>…</td></tr>
+                  <tr><td>Топ-3 сценария</td><td>…</td><td>…</td></tr>
+                  <tr><td>Ограничения</td><td>…</td><td>…</td></tr>
+                </tbody>
+              </table></div>
+
+              <h4>2.5. Предыстория, прецеденты и ограничения</h4>
+              <p class="sub-purpose">Что уже реализовано, что пробовали, от чего отказывались и что известно об ограничениях. Помогает не изобретать заново и видеть риск.</p>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Факт / ограничение / прецедент</th><th>Источник</th><th>Дата</th><th>Статус</th><th>Влияние на решение</th></tr></thead>
+                <tbody><tr><td><code>PRE-01</code></td><td>…</td><td>Jira / Confluence / KB</td><td>…</td><td>Закрыт / действует / бэклог</td><td>…</td></tr></tbody>
+              </table></div>
+              <p class="note">Если прецедент не найден — зафиксируйте это явно: «прецедент не найден (проверено …)».</p>
+
+              <h4>2.6. Границы, допущения и зависимости</h4>
+              <p class="sub-purpose">Явно отделите входящее от не входящего, а также от зависимостей и допущений.</p>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>Категория</th><th>Элемент</th><th>Решение</th><th>Причина / влияние</th></tr></thead>
+                <tbody>
+                  <tr><td>In scope</td><td>…</td><td>Входит</td><td>…</td></tr>
+                  <tr><td>Out of scope</td><td>…</td><td>Не входит</td><td>…</td></tr>
+                  <tr><td>Допущение</td><td>…</td><td>Считаем верным</td><td>…</td></tr>
+                  <tr><td>Зависимость</td><td>…</td><td>Ждём …</td><td>…</td></tr>
+                </tbody>
+              </table></div>
+
+              <h4>2.7. Рынок и аналоги</h4>
+              <p class="sub-purpose">Как задачу решают другие и что из этого применимо. Необязательный раздел; полезен, когда продукт ищет дифференциатор.</p>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>Аналог / источник</th><th>Как решают</th><th>Берём / не берём</th><th>Дата и ссылка</th></tr></thead>
+                <tbody><tr><td>…</td><td>…</td><td>…</td><td>…</td></tr></tbody>
+              </table></div>
+
+              <p class="rule"><strong>Правило:</strong> каждая цель следует из проблемы; каждая проблема имеет доказательство; out-of-scope сформулирован так, чтобы его нельзя было истолковать как «потом сделаем».</p>
+            </article>
+
+            <article class="job req-card" id="s3">
+              <header class="req-head">
+                <span class="req-num">03</span>
+                <h3>Роли и глоссарий</h3>
+                <div class="req-badges"><span class="badge must">M</span><span class="badge stage">все стадии</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Зафиксировать, кто действует в системе, какие у него права и что означают термины — без разночтений у разработки, QA и дизайна.</div>
+
+              <h4>3.1. Акторы и ролевая модель</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>Актор / роль</th><th>Тип</th><th>Описание</th><th>Права и ограничения</th><th>Задача / интерес</th></tr></thead>
+                <tbody>
+                  <tr><td>…</td><td>Человек / система / агент</td><td>…</td><td>…</td><td>…</td></tr>
+                </tbody>
+              </table></div>
+              <p class="sub-purpose">Названия ролей — по глоссарию продукта; не переименовывайте роли в тексте требований.</p>
+
+              <h4>3.2. Матрица прав</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>Роль</th><th>Объект</th><th>Чтение</th><th>Создание</th><th>Изменение</th><th>Удаление</th><th>Особые условия</th></tr></thead>
+                <tbody><tr><td>…</td><td>…</td><td>Да / нет</td><td>Да / нет</td><td>Да / нет</td><td>Да / нет</td><td>…</td></tr></tbody>
+              </table></div>
+
+              <h4>3.3. Глоссарий</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>Термин</th><th>Определение</th><th>Источник / владелец</th></tr></thead>
+                <tbody><tr><td>…</td><td>…</td><td>…</td></tr></tbody>
+              </table></div>
+              <p class="rule"><strong>Правило:</strong> в глоссарий — только 3–7 специфичных для домена терминов. API, JSON, YAML, маппинг и валидация в объяснении не нуждаются. Один термин — одно значение по всему документу.</p>
+            </article>
+
+            <article class="job req-card" id="s4">
+              <header class="req-head">
+                <span class="req-num">04</span>
+                <h3>Пользовательские требования</h3>
+                <div class="req-badges"><span class="badge must">M</span><span class="badge stage">все стадии</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Связать потребность роли с бизнес-результатом: что пользователь хочет сделать и зачем, без технической реализации.</div>
+              <p><strong>Форматы:</strong> User Story — «Как [роль], я хочу [действие], чтобы [результат]»; Job Story — «Когда [ситуация], я хочу [действие], чтобы [результат]».</p>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Формат</th><th>Роль / ситуация</th><th>Хочу</th><th>Чтобы (результат)</th><th>Приоритет</th><th>Проблема / цель</th></tr></thead>
+                <tbody><tr><td><code>US-01</code></td><td>US / Job</td><td>…</td><td>…</td><td>…</td><td>Must</td><td><code>GOAL-01</code></td></tr></tbody>
+              </table></div>
+              <p class="rule"><strong>Правило:</strong> минимум 2 истории; роль — из таблицы акторов; «чтобы» — бизнес-результат, не техническая деталь; каждая история связана с FR или UC. На стадии «для дизайна» не описывайте кнопки и расположение элементов. На стадии «для разработки» ссылки на элементы макета допустимы.</p>
+            </article>
+
+            <article class="job req-card" id="s5">
+              <header class="req-head">
+                <span class="req-num">05</span>
+                <h3>Функциональные требования</h3>
+                <div class="req-badges"><span class="badge must">M</span><span class="badge stage">все стадии</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Описать, что система делает, при каких условиях и как обрабатывает ошибки; показать, что меняется в существующем поведении.</div>
+
+              <h4>5.1. Реестр требований</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Раздел</th><th>Требование</th><th>Приоритет</th><th>Источник (US / UC)</th><th>Статус</th><th>AC</th></tr></thead>
+                <tbody><tr><td><code>FR-001</code></td><td>Логика обработки</td><td>…</td><td>Must</td><td><code>US-01</code></td><td>Черновик</td><td><code>AC-001</code></td></tr></tbody>
+              </table></div>
+
+              <h4>5.2. Детализация</h4>
+              <p class="sub-purpose">Требования группируются по смысловым разделам: интерфейс, логика обработки, валидация и ошибки, хранение данных, API и интеграции, права, уведомления, фоновые задачи, AI. Внутри — связный текст и списки технических деталей.</p>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>Формат раздела</th><th>Что писать</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>I. Название раздела</strong></td><td>Область функциональности. Внутри — подзаголовки и подробное поведение системы</td></tr>
+                  <tr><td>FR-001. …</td><td>Одно атомарное требование: условие → поведение → результат; ошибки и исключения</td></tr>
+                  <tr><td>Изменение поведения</td><td>Что меняется; что остаётся прежним; влияние на существующие сценарии</td></tr>
+                </tbody>
+              </table></div>
+              <p class="note"><strong>Пример структуры:</strong> I. Логика обработки → «При [событие] система [действие]. Если [ошибка], система [сообщение и состояние].» II. Валидация и ошибки → перечень ограничений и сообщений. III. Хранение данных → объекты, поля, сроки.</p>
+
+              <p class="rule"><strong>Правило:</strong> одно требование — один проверяемый смысл; активно «система показывает», а не «должно быть отображено»; без «и т.д.», «при необходимости», «по возможности»; негативный исход описан у каждой операции; UI-решения на стадии дизайна — только как предложения.</p>
+            </article>
+
+            <article class="job req-card" id="s6">
+              <header class="req-head">
+                <span class="req-num">06</span>
+                <h3>Сценарии и исключения</h3>
+                <div class="req-badges"><span class="badge must">M</span><span class="badge stage">все стадии</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Показать поведение системы во времени: основной поток, альтернативные ветки, ошибки и граничные ситуации.</div>
+
+              <h4>6.1. Use Case</h4>
+              <div class="table-wrap"><table class="tpl">
+                <tbody>
+                  <tr><th>Use case</th><td><code>UC-01</code>: [Название]</td></tr>
+                  <tr><th>Акторы</th><td>…</td></tr>
+                  <tr><th>Предусловия</th><td>…</td></tr>
+                  <tr><th>Основной сценарий</th><td>1. …<br>2. …<br>3. …</td></tr>
+                  <tr><th>Альт. сценарий A</th><td><strong>[Ситуация]:</strong> … Конец сценария.</td></tr>
+                  <tr><th>Альт. сценарий B</th><td><strong>[Ситуация]:</strong> … Конец сценария.</td></tr>
+                  <tr><th>Альт. сценарий C</th><td><strong>[Ситуация]:</strong> … Конец сценария.</td></tr>
+                  <tr><th>Постусловия</th><td>…</td></tr>
+                  <tr><th>Исключения</th><td>…</td></tr>
+                </tbody>
+              </table></div>
+              <p class="sub-purpose">Минимум один альтернативный сценарий; хотя бы один из них должен покрывать негативный исход. Альтернативы нумеруются латинскими буквами A, B, C.</p>
+
+              <h4>6.2. Corner cases</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Ситуация</th><th>Ожидаемое поведение</th><th>Приоритет</th><th>Источник</th></tr></thead>
+                <tbody><tr><td><code>COR-01</code></td><td>…</td><td>…</td><td>…</td><td>…</td></tr></tbody>
+              </table></div>
+              <p><strong>Проверьте как минимум:</strong> пустые значения и пустой список; максимум/минимум; нет прав; конкурентное изменение; таймаут; частичный сбой; повторная отправка и идемпотентность; удалённый или деактивированный объект; потеря сети; локализация; пустая или неполная история; неопределённость AI-ответа.</p>
+              <p class="rule"><strong>Правило:</strong> каждый Use Case связан с US и AC; каждый значимый corner case имеет ожидаемое поведение и проверку; «обработать ошибку» без описания, какую и что видит пользователь, — недостаточно.</p>
+            </article>
+
+            <article class="job req-card" id="s7">
+              <header class="req-head">
+                <span class="req-num">07</span>
+                <h3>Критерии приёмки и тесты</h3>
+                <div class="req-badges"><span class="badge must">M</span><span class="badge stage">все стадии</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Превратить требование в проверяемое условие, по которому QA и бизнес смогут принять результат без уточнений.</div>
+
+              <h4>7.1. Критерии приёмки</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Условие (Given)</th><th>Действие (When)</th><th>Ожидаемый результат (Then)</th><th>Покрывает</th><th>Тип проверки</th></tr></thead>
+                <tbody><tr><td><code>AC-001</code></td><td>…</td><td>…</td><td>…</td><td><code>FR-001</code>, <code>UC-01</code></td><td>Функционал / негативный / граничный</td></tr></tbody>
+              </table></div>
+
+              <h4>7.2. Матрица проверок</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>Test ID</th><th>Что проверяем</th><th>Тип</th><th>Данные / окружение</th><th>Ожидание</th><th>AC / FR</th><th>Статус</th></tr></thead>
+                <tbody><tr><td><code>TEST-01</code></td><td>…</td><td>Unit / Integration / E2E / Manual</td><td>…</td><td>…</td><td><code>AC-001</code></td><td>…</td></tr></tbody>
+              </table></div>
+              <p class="rule"><strong>Правило:</strong> минимум 3 AC; один AC — одна проверяемая мысль; формат «условие → результат» или Given/When/Then; покрыты основной и негативный сценарии; каждый AC связан с FR/UC и тестом; непроверяемые формулировки запрещены.</p>
+            </article>
+
+            <article class="job req-card" id="s8">
+              <header class="req-head">
+                <span class="req-num">08</span>
+                <h3>Нефункциональные требования</h3>
+                <div class="req-badges"><span class="badge must">M</span><span class="badge optional">O</span><span class="badge stage">все стадии</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Задать измеримые качества системы: скорость, надёжность, безопасность, доступность, совместимость, наблюдаемость и стоимость.</div>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Категория</th><th>Требование</th><th>Метрика / порог</th><th>Способ проверки</th><th>Приоритет</th></tr></thead>
+                <tbody><tr><td><code>NFR-001</code></td><td>Производительность</td><td>…</td><td>p95 ≤ … мс</td><td>Нагрузочный тест / замер</td><td>Must</td></tr></tbody>
+              </table></div>
+              <div class="two-col">
+                <div>
+                  <h4>Категории и минимум</h4>
+                  <ul>
+                    <li><strong>Производительность:</strong> p95/p99, пропускная способность, объём данных</li>
+                    <li><strong>Надёжность:</strong> доступность, RTO/RPO, восстановление, повтор</li>
+                    <li><strong>Безопасность:</strong> доступы, секреты, аудит, угрозы, изоляция</li>
+                    <li><strong>Приватность:</strong> PII, согласие, срок хранения, маскирование</li>
+                    <li><strong>Доступность:</strong> WCAG 2.2 AA, клавиатура, контраст, фокус</li>
+                    <li><strong>Совместимость:</strong> браузеры, ОС, API-версии, форматы</li>
+                    <li><strong>Наблюдаемость:</strong> логи, метрики, трассировка, алерты</li>
+                    <li><strong>Сопровождаемость:</strong> модульность, тесты, документация</li>
+                    <li><strong>Стоимость:</strong> ресурсы, лицензии, AI-токены и запросы</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4>Безопасность и приватность</h4>
+                  <div class="table-wrap"><table class="tpl">
+                    <thead><tr><th>Актив</th><th>Угроза</th><th>Мера</th><th>Ответственный</th></tr></thead>
+                    <tbody><tr><td>…</td><td>…</td><td>…</td><td>…</td></tr></tbody>
+                  </table></div>
+                </div>
+              </div>
+              <p class="rule"><strong>Правило:</strong> требование измеримо и проверяемо; если категория не применима — зафиксируйте это явно; для изменений, затрагивающих данные, доступы или интеграции, security/privacy-блок обязателен.</p>
+            </article>
+
+            <article class="job req-card" id="s9">
+              <header class="req-head">
+                <span class="req-num">09</span>
+                <h3>Интеграции, API и данные</h3>
+                <div class="req-badges"><span class="badge optional">O</span><span class="badge stage">дизайн / разработка</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Зафиксировать внешние взаимодействия, контракты, структуру данных и миграцию — до того, как они станут неявными допущениями в коде.</div>
+
+              <h4>9.1. Реестр интеграций</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Система</th><th>Роль</th><th>Направление</th><th>Протокол / формат</th><th>Auth</th><th>Режим / частота</th></tr></thead>
+                <tbody><tr><td><code>INT-01</code></td><td>…</td><td>Источник / приёмник</td><td>…</td><td>REST / gRPC / событие / файл</td><td>…</td><td>…</td></tr></tbody>
+              </table></div>
+
+              <h4>9.2. API-контракт</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Метод / операция</th><th>Назначение</th><th>Запрос</th><th>Ответ</th><th>Ошибки</th><th>Auth</th><th>Идемпотентность</th><th>Лимиты</th></tr></thead>
+                <tbody><tr><td><code>API-01</code></td><td>GET / POST / …</td><td>…</td><td>…</td><td>…</td><td>коды и формат</td><td>…</td><td>Да / нет</td><td>…</td></tr></tbody>
+              </table></div>
+
+              <h4>9.3. События и сообщения</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Событие</th><th>Триггер</th><th>Payload</th><th>Потребитель</th><th>Гарантия доставки</th><th>Retry / DLQ</th></tr></thead>
+                <tbody><tr><td><code>EVT-01</code></td><td>…</td><td>…</td><td>…</td><td>…</td><td>At least once / exactly once</td><td>…</td></tr></tbody>
+              </table></div>
+
+              <h4>9.4. Модель данных</h4>
+              <p class="sub-purpose">Опишите объекты, поля, связи, ограничения, PII и срок хранения. Для новых сущностей — ERD.</p>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>Объект</th><th>Поле</th><th>Тип</th><th>Обязательность</th><th>Ограничения</th><th>PII</th><th>Срок хранения</th></tr></thead>
+                <tbody><tr><td>…</td><td>…</td><td>…</td><td>Да / нет</td><td>…</td><td>Да / нет</td><td>…</td></tr></tbody>
+              </table></div>
+
+              <h4>9.5. Миграция и совместимость</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>Что меняется</th><th>Старые данные</th><th>Обратная совместимость</th><th>План миграции</th><th>Откат</th></tr></thead>
+                <tbody><tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr></tbody>
+              </table></div>
+              <p class="rule"><strong>Правило:</strong> контракт первичен; ошибки, таймауты, повторы и идемпотентность описаны явно; версия API/события меняется осознанно; секреты не попадают в документацию; PII и сроки хранения фиксируются до реализации.</p>
+            </article>
+
+            <article class="job req-card" id="s10">
+              <header class="req-head">
+                <span class="req-num">10</span>
+                <h3>AI/LLM и агентные сценарии</h3>
+                <div class="req-badges"><span class="badge ai">AI</span><span class="badge optional">O</span><span class="badge stage">все стадии</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Определить, что именно AI делает, с какими источниками и ограничениями, как измеряется качество и где обязательно участие человека.</div>
+
+              <h4>10.1. Требования к AI-сценарию</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Аспект</th><th>Требование</th><th>Метрика / порог</th><th>Проверка</th></tr></thead>
+                <tbody>
+                  <tr><td><code>AI-01</code></td><td>Задача и границы</td><td>…</td><td>…</td><td>…</td></tr>
+                  <tr><td><code>AI-02</code></td><td>Вход и источники</td><td>…</td><td>…</td><td>…</td></tr>
+                  <tr><td><code>AI-03</code></td><td>Выход и формат</td><td>…</td><td>…</td><td>…</td></tr>
+                  <tr><td><code>AI-04</code></td><td>Модель / провайдер</td><td>…</td><td>…</td><td>…</td></tr>
+                  <tr><td><code>AI-05</code></td><td>Качество</td><td>точность, полнота, галлюцинации</td><td>…</td><td>Golden set / разметка</td></tr>
+                  <tr><td><code>AI-06</code></td><td>Guardrails</td><td>prompt injection, утечка, запрещённые действия</td><td>…</td><td>Red team</td></tr>
+                  <tr><td><code>AI-07</code></td><td>HITL</td><td>кто проверяет и когда</td><td>…</td><td>Согласование</td></tr>
+                  <tr><td><code>AI-08</code></td><td>Приватность</td><td>PII, хранение, провайдер</td><td>…</td><td>Аудит</td></tr>
+                  <tr><td><code>AI-09</code></td><td>Стоимость и скорость</td><td>токены, latency, лимиты</td><td>…</td><td>Замер</td></tr>
+                  <tr><td><code>AI-10</code></td><td>Логирование и аудит</td><td>запрос, версия промпта, результат, решение</td><td>…</td><td>Проверка логов</td></tr>
+                </tbody>
+              </table></div>
+
+              <h4>10.2. Агентный сценарий</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Агент / роль</th><th>Цель</th><th>Инструменты</th><th>Права</th><th>Автономность</th><th>Точка HITL</th><th>Условия остановки</th></tr></thead>
+                <tbody><tr><td><code>AI-AG-01</code></td><td>…</td><td>…</td><td>…</td><td>…</td><td>AFK / HITL</td><td>Перед …</td><td>…</td></tr></tbody>
+              </table></div>
+              <p><strong>Обязательно проверьте:</strong> модель и версия промпта/инструкции; состав контекста; инструменты и права; лимит шагов; запрет необратимых действий без человека; fallback; оценка качества на наборе примеров; мониторинг дрейфа; хранение и удаление данных.</p>
+              <p class="rule"><strong>Правило:</strong> «AI работает хорошо» — не требование. Нужны измеримые метрики, тестовый набор, границы применения и ответственный за финальное решение. Для AI-сценария фиксируйте HITL/AFK и точку human stop до необратимого действия.</p>
+            </article>
+
+            <article class="job req-card" id="s11">
+              <header class="req-head">
+                <span class="req-num">11</span>
+                <h3>UI/UX</h3>
+                <div class="req-badges"><span class="badge stage">S</span><span class="badge optional">O</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Описать пользовательское поведение, состояния и доступность, не подменяя дизайн и не фиксируя лишние UI-решения на ранней стадии.</div>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>Экран / блок</th><th>Состояние</th><th>Поведение</th><th>Текст / ошибки</th><th>Ссылка на макет</th><th>Доступность</th></tr></thead>
+                <tbody><tr><td>…</td><td>Loading / Empty / Error / Success</td><td>…</td><td>…</td><td>Figma …</td><td>…</td></tr></tbody>
+              </table></div>
+              <p><strong>Стадия «для дизайна»:</strong> конкретные кнопки, тултипы и расположение не фиксируются; UI-предложения помечаются как предложения. <strong>Стадия «для разработки»:</strong> ссылка на макет обязательна, элементы интерфейса описываются в соответствии с ним.</p>
+              <p><strong>Доступность:</strong> WCAG 2.2 AA, клавиатурная навигация, контраст, фокус, семантика, подписи, отсутствие передачи смысла только цветом.</p>
+              <p class="rule"><strong>Правило:</strong> опишите пустое, загрузку, ошибку, успех, ограничения прав и длинные значения. Каждый экран связан с FR/AC; макет — с версией и датой.</p>
+            </article>
+
+            <article class="job req-card" id="s12">
+              <header class="req-head">
+                <span class="req-num">12</span>
+                <h3>Аналитика и наблюдаемость</h3>
+                <div class="req-badges"><span class="badge optional">O</span><span class="badge stage">все стадии</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Заранее определить, как измерим успех и здоровье изменения: события, метрики, логи и алерты.</div>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Событие / метрика</th><th>Когда срабатывает</th><th>Параметры</th><th>Назначение</th><th>Где смотреть</th><th>Владелец</th></tr></thead>
+                <tbody><tr><td><code>EVT-01</code></td><td>…</td><td>…</td><td>…</td><td>Цель / контроль качества</td><td>Дашборд / лог</td><td>…</td></tr></tbody>
+              </table></div>
+              <p><strong>Метрики здоровья:</strong> частота ошибок, latency, недоступность, ретраи, объём очередей, расход ресурсов, для AI — точность, стоимость запроса, доля HITL-правок.</p>
+              <p><strong>Логи и алерты:</strong> что логируем, уровень, retention, PII-маскирование, кто реагирует, порог алерта.</p>
+              <p class="note">Если аналитической цели нет — напишите: «Изменения не потребуются». Не придумывайте события ради заполнения шаблона.</p>
+              <p class="rule"><strong>Правило:</strong> метрика связана с целью; событие — с требованием; имя и параметры стабильны; для AI-сценариев обязательны метрики качества, стоимости и задержки.</p>
+            </article>
+
+            <article class="job req-card" id="s13">
+              <header class="req-head">
+                <span class="req-num">13</span>
+                <h3>Риски, допущения, зависимости и вопросы</h3>
+                <div class="req-badges"><span class="badge must">M</span><span class="badge stage">все стадии</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Сделать неопределённость видимой и управляемой: что может пойти не так, на что опираемся, от кого зависим и что ещё не решено.</div>
+
+              <h4>13.1. Риски</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Риск</th><th>Вероятность</th><th>Влияние</th><th>Митигация</th><th>Триггер</th><th>Владелец</th></tr></thead>
+                <tbody><tr><td><code>RISK-01</code></td><td>…</td><td>Низкая / средняя / высокая</td><td>…</td><td>…</td><td>…</td><td>…</td></tr></tbody>
+              </table></div>
+
+              <h4>13.2. Допущения и зависимости</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Тип</th><th>Содержание</th><th>Влияние</th><th>Как проверим / от кого зависим</th></tr></thead>
+                <tbody>
+                  <tr><td><code>ASM-01</code></td><td>Допущение</td><td>…</td><td>…</td><td>…</td></tr>
+                  <tr><td><code>DEP-01</code></td><td>Зависимость</td><td>…</td><td>…</td><td>Команда / срок / статус</td></tr>
+                </tbody>
+              </table></div>
+
+              <h4>13.3. Открытые вопросы</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Вопрос</th><th>Контекст</th><th>Владелец</th><th>Срок</th><th>Статус</th><th>Влияние</th></tr></thead>
+                <tbody><tr><td><code>OQ-01</code></td><td>…</td><td>…</td><td>Роль / ФИО</td><td>…</td><td>Открыт / закрыт</td><td>…</td></tr></tbody>
+              </table></div>
+
+              <h4>13.4. Журнал решений</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Решение</th><th>Альтернативы</th><th>Почему</th><th>Дата</th><th>Автор</th></tr></thead>
+                <tbody><tr><td><code>DEC-01</code></td><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr></tbody>
+              </table></div>
+              <p class="rule"><strong>Правило:</strong> у открытого вопроса есть адресат и срок; критичный вопрос дублируется в тексте как <code>[ТРЕБУЕТ УТОЧНЕНИЯ]</code>; допущение проверяется, а не остаётся «на веру»; значимое решение фиксируется в журнале или ADR.</p>
+            </article>
+
+            <article class="job req-card" id="s14">
+              <header class="req-head">
+                <span class="req-num">14</span>
+                <h3>Трассировка</h3>
+                <div class="req-badges"><span class="badge must">M</span><span class="badge stage">все стадии</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Доказать, что каждое требование имеет причину и проверку: ничего не потеряно и ничего не появилось «из воздуха».</div>
+              <div class="formula-chain" style="margin-top:12px;">
+                <span class="chain-item">PRB</span><span class="chain-arrow">→</span>
+                <span class="chain-item">GOAL</span><span class="chain-arrow">→</span>
+                <span class="chain-item">US</span><span class="chain-arrow">→</span>
+                <span class="chain-item">FR</span><span class="chain-arrow">→</span>
+                <span class="chain-item">UC</span><span class="chain-arrow">→</span>
+                <span class="chain-item">AC</span><span class="chain-arrow">→</span>
+                <span class="chain-item">TEST</span><span class="chain-arrow">→</span>
+                <span class="chain-item">RELEASE</span>
+              </div>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>ID</th><th>Источник (PRB / GOAL / US)</th><th>FR</th><th>UC</th><th>AC</th><th>TEST</th><th>Дизайн / макет</th><th>Задача / релиз</th><th>Статус</th></tr></thead>
+                <tbody><tr><td><code>FR-001</code></td><td><code>GOAL-01</code> → <code>US-01</code></td><td>—</td><td><code>UC-01</code></td><td><code>AC-001</code></td><td><code>TEST-01</code></td><td>Figma …</td><td>Jira / версия</td><td>…</td></tr></tbody>
+              </table></div>
+              <p><strong>Три контура проверки:</strong></p>
+              <ul>
+                <li><strong>Вертикаль:</strong> проблема → цель → история → требование → сценарий → AC → тест.</li>
+                <li><strong>Горизонталь:</strong> актор → история → сценарий → требование → права.</li>
+                <li><strong>Поставка:</strong> требование → макет → задача → PR/коммит → тест → релиз.</li>
+              </ul>
+              <p class="rule"><strong>Правило:</strong> «сиротское» требование без источника — дефект; цель без требования — незакрытая цель; AC без требования — лишняя работа. Матрица обновляется с каждой версией; ссылки ведут на живые артефакты.</p>
+            </article>
+
+            <article class="job req-card" id="s15">
+              <header class="req-head">
+                <span class="req-num">15</span>
+                <h3>Диаграммы</h3>
+                <div class="req-badges"><span class="badge optional">O</span><span class="badge stage">по необходимости</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Дать единый визуальный язык для процессов, взаимодействий и данных. Диаграмма отвечает на один вопрос, а не «иллюстрирует документ».</div>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>Диаграмма</th><th>Нотация / уровень</th><th>Что показывает</th><th>Когда нужна</th><th>Связь с разделами</th></tr></thead>
+                <tbody>
+                  <tr><td>Контекстная диаграмма</td><td>C4 Level 1</td><td>Границы системы, акторы, внешние системы</td><td>Меняется scope или появляется внешняя зависимость</td><td>2, 9</td></tr>
+                  <tr><td>Диаграмма контейнеров / компонентов</td><td>C4 Level 2–3</td><td>Сервисы, ответственность, взаимодействие</td><td>Архитектурное изменение</td><td>9</td></tr>
+                  <tr><td>BPMN 2.0 AS-IS</td><td>BPMN</td><td>Как процесс устроен сейчас</td><td>Изменение процесса</td><td>2, 6</td></tr>
+                  <tr><td>BPMN 2.0 TO-BE</td><td>BPMN</td><td>Как процесс должен работать после изменения</td><td>Изменение процесса</td><td>2, 6</td></tr>
+                  <tr><td>Диаграмма вариантов использования</td><td>UML Use Case</td><td>Акторы, границы, варианты использования</td><td>Несколько ролей или сценариев</td><td>3, 6</td></tr>
+                  <tr><td>Диаграмма последовательности</td><td>UML Sequence</td><td>Порядок обмена сообщениями и синхронность/асинхронность</td><td>API, интеграция, событие</td><td>9</td></tr>
+                  <tr><td>Диаграмма состояний</td><td>UML State Machine</td><td>Жизненный цикл объекта и переходы</td><td>Новые статусы или сложные переходы</td><td>5, 9</td></tr>
+                  <tr><td>ER-диаграмма</td><td>ERD</td><td>Сущности, поля, связи, ключи</td><td>Новые или изменяемые данные</td><td>9</td></tr>
+                  <tr><td>Карта интеграций / потоков данных</td><td>DFD / custom</td><td>Системы и данные между ними</td><td>Две и более системы</td><td>9</td></tr>
+                  <tr><td>UI-flow / wireframe</td><td>Схема экранов</td><td>Переходы и состояния интерфейса</td><td>Есть интерфейс</td><td>11</td></tr>
+                  <tr><td>Агентный сценарий / conversation flow</td><td>BPMN / Sequence / state</td><td>Шаги агента, инструменты, HITL, остановка</td><td>AI/LLM-сценарий</td><td>10</td></tr>
+                  <tr><td>Граф трассировки</td><td>Graph / таблица</td><td>Связи PRB → GOAL → US → FR → AC → TEST</td><td>Сложный контур или аудит</td><td>14</td></tr>
+                </tbody>
+              </table></div>
+              <p class="rule"><strong>Правило:</strong> у диаграммы есть ID, версия, дата и источник; элементы подписаны терминами из глоссария и ссылаются на требования; одна диаграмма — один вопрос; диаграммы хранятся в референсах, а не только в чате.</p>
+            </article>
+
+            <article class="job req-card" id="s16">
+              <header class="req-head">
+                <span class="req-num">16</span>
+                <h3>Гейты и готовность</h3>
+                <div class="req-badges"><span class="badge must">M</span><span class="badge stage">все стадии</span></div>
+              </header>
+              <div class="purpose"><strong>Цель.</strong> Не пускать в следующий этап документ, который нельзя реализовать или проверить; зафиксировать Definition of Ready и Definition of Done.</div>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>Гейт</th><th>Когда</th><th>Критерий перехода</th><th>Артефакты</th><th>Кто решает</th></tr></thead>
+                <tbody>
+                  <tr><td><code>G0</code></td><td>Запрос подтверждён</td><td>Проблема, ценность и границы понятны</td><td>Концепт, JTBD, исходные данные</td><td>Продукт / BA</td></tr>
+                  <tr><td><code>G1</code></td><td>Требования → дизайн</td><td>Обязательные разделы заполнены; критичных вопросов нет</td><td>Требования, диаграммы, открытые вопросы</td><td>BA / продукт</td></tr>
+                  <tr><td><code>G2</code></td><td>Дизайн + требования → разработка</td><td>Макет и UI-состояния; API/данные/миграция; AC проверяемы</td><td>Макет, контракты, DoR-чек-лист</td><td>BA, дизайн, архитектор, QA</td></tr>
+                  <tr><td><code>G3</code></td><td>Готовность к приёмке</td><td>Реализация, тесты, тестовые данные, мониторинг и откат</td><td>Результаты тестов, демо, чек-лист AC</td><td>QA / BA / продукт</td></tr>
+                  <tr><td><code>G4</code></td><td>Готовность к релизу</td><td>Документация, release notes, миграция, алерты, поддержка</td><td>Релизный пакет</td><td>Владелец продукта</td></tr>
+                  <tr><td><code>G5</code></td><td>Пост-релиз</td><td>Метрики, обратная связь, инциденты, ретро</td><td>Дашборд, итоги, решения</td><td>Продукт / BA</td></tr>
+                </tbody>
+              </table></div>
+
+              <h4>Definition of Ready</h4>
+              <ul class="check-list">
+                <li>ID, статус, владелец и версия заполнены</li>
+                <li>Ценность, цель и проблема связаны</li>
+                <li>US, FR, UC и AC трассируются</li>
+                <li>Негативные сценарии и corner cases описаны</li>
+                <li>NFR, API, данные и миграция закрыты или явно не применимы</li>
+                <li>UI-состояния и макет — на стадии разработки</li>
+                <li>Критичные открытые вопросы закрыты</li>
+                <li>QA и разработка могут оценить и проверить</li>
+              </ul>
+
+              <h4>Definition of Done</h4>
+              <ul class="check-list">
+                <li>Реализовано и проверено по AC</li>
+                <li>Пройдены unit / integration / E2E / ручные проверки</li>
+                <li>Документация и release notes обновлены</li>
+                <li>Миграция и откат проверены</li>
+                <li>Метрики, логи и алерты работают</li>
+                <li>Безопасность и доступность проверены</li>
+                <li>Приёмка бизнеса получена</li>
+                <li>Нет открытых P0/P1-дефектов</li>
+              </ul>
+
+              <h4>Валидация требований: 10 блоков</h4>
+              <div class="table-wrap"><table class="tpl">
+                <thead><tr><th>Блок</th><th>Что проверяем</th><th>Критерий прохождения</th></tr></thead>
+                <tbody>
+                  <tr><td>A. Полнота</td><td>Обязательные разделы и минимальные объёмы</td><td>Все блоки заполнены, заглушек нет</td></tr>
+                  <tr><td>B. Ясность</td><td>Двусмысленность, сложные фразы, грамматика</td><td>Разработчик и QA понимают без вопросов</td></tr>
+                  <tr><td>C. Непротиворечивость</td><td>Конфликты, термины, права</td><td>Нет взаимоисключающих утверждений</td></tr>
+                  <tr><td>D. Цели</td><td>Результат, а не действие; связь с проблемой</td><td>Цель измеряет изменение состояния</td></tr>
+                  <tr><td>E. Проблемы</td><td>AS-IS, последствия, отсутствие решения</td><td>Боль описана фактами и масштабом</td></tr>
+                  <tr><td>F. Пользовательские требования</td><td>Роль, результат, отсутствие техники</td><td>Каждая US — про бизнес-результат</td></tr>
+                  <tr><td>G. Функциональные требования</td><td>Структура, ошибки, изменение поведения</td><td>Каждая операция имеет негативный исход</td></tr>
+                  <tr><td>H. Use Cases</td><td>Поля, альтернативы, негативный путь</td><td>Минимум один содержательный альт. сценарий</td></tr>
+                  <tr><td>I. AC</td><td>Проверяемость, покрытие, формат</td><td>Каждый AC — тест; покрыты UC и FR</td></tr>
+                  <tr><td>J. Сквозная цепочка</td><td>Проблема → цель → функционал → AC; актор → US → UC</td><td>Нет «сирот» и разрывов</td></tr>
+                </tbody>
+              </table></div>
+
+              <h4>AI-ready чек-лист</h4>
+              <ul class="check-list">
+                <li>Атомарные требования с ID и ссылками</li>
+                <li>Контекст и источники доступны по ссылке</li>
+                <li>AC сформулированы как тесты</li>
+                <li>Термины и ограничения однозначны</li>
+                <li>Есть HITL/AFK и точки согласования</li>
+                <li>Есть Definition of Done и критерии остановки</li>
+                <li>Для AI — метрики качества, guardrails и аудит</li>
+                <li>Изменения проверены человеком до релиза</li>
+              </ul>
+              <p class="rule"><strong>Правило:</strong> действует самый строгий вердикт — один критический дефект блокирует гейт. AI может готовить черновик и проверки, но решение о переходе и релизе принимает человек. Агент не утверждает требования вместо владельца.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="closing">
+          <p><strong>Идеальное требование — не текст, а связка:</strong> проблема → цель → пользовательская история → функциональное требование → сценарий → критерий приёмки → тест → релиз. Каждое звено имеет ID, владельца, источник и проверку. Всё остальное — украшение.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© 2026 Екатерина Шрейдер</span>
+      <span>Шаблон требований · v1.0 · обновлено 23.12.2026</span>
+    </div>
+  </footer>
+</body>
+</html>
